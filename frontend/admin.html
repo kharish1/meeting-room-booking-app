@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Background slideshow -->
+<div id="bg-layer"></div>
+<div id="bg-overlay"></div>
 
 <nav>
   <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
@@ -37,6 +40,7 @@
 <div id="toast-container"></div>
 <img src="assets/Cognixia Watermark.png" alt="" class="watermark">
 
+<script src="bg-rotator.js"></script>
 <script>
   const API = 'http://localhost:8001';
   const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };

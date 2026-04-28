@@ -40,6 +40,32 @@
   --warn:         #F39C12;
 }
 
+/* ── Background slideshow layer ── */
+#bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: blur(16px);
+  transform: scale(1.08); /* prevents blur-edge white halos */
+  opacity: 1;
+  will-change: opacity, background-image;
+}
+
+#bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(240, 247, 247, 0.72);
+  transition: background 0.25s;
+  pointer-events: none;
+}
+[data-theme="dark"] #bg-overlay {
+  background: rgba(10, 22, 22, 0.75);
+}
+
 /* ── Reset & base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

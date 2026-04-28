@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Background slideshow -->
+  <div id="bg-layer"></div>
+  <div id="bg-overlay"></div>
+
   <div class="login-wrap">
     <!-- theme toggle top-right -->
     <div style="position:fixed;top:16px;right:20px;display:flex;align-items:center;gap:8px;">
@@ -38,6 +42,7 @@
     <img src="assets/Cognixia Watermark.png" alt="" class="watermark">
   </div>
 
+  <script src="bg-rotator.js"></script>
   <script>
     const API = 'http://localhost:8001';
 
