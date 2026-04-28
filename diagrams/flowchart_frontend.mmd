@@ -1,0 +1,24 @@
+flowchart TD
+    A([Page load — app.html]) --> B{localStorage\nhas token?}
+    B -- No --> B1([Redirect → login.html])
+    B -- Yes --> C[initTheme\ninitNav]
+    C --> D[GET /rooms]
+    D --> E{401?}
+    E -- Yes --> E1[logout\nclear localStorage\nredirect login]
+    E -- No --> F[rooms = response]
+    F --> G[GET /bookings?date=today]
+    G --> H[bookings = response]
+    H --> I[renderGantt]
+
+    I --> J[Build header row\nSLOTS 09:00 to 17:30]
+    J --> K[/for each room/]
+    K --> L[buildSlotMap\ncompute _spanStart + _spanCount\nper booking]
+    L --> M[/for each slot/]
+    M --> N{booking at\nthis slot?}
+    N -- spanStart matches --> O[render booking block\ncolspan=_spanCount\ndraggable=true]
+    N -- mid-span --> P[skip — already rendered]
+    N -- empty --> Q[render empty td\nonclick=onSlotClick]
+    O & P & Q --> R{more slots?}
+    R -- Yes --> M
+    R -- No, more rooms --> K
+    R -- No, done --> S([Gantt displayed])

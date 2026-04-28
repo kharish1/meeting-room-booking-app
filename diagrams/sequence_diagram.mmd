@@ -1,0 +1,95 @@
+sequenceDiagram
+    actor User
+    participant Browser as Frontend (JS)
+    participant API as FastAPI Backend
+    participant DB as SQLite (bookings.db)
+
+    rect rgb(230, 240, 255)
+        Note over User, DB: Login
+        User->>Browser: Enter username + password
+        Browser->>API: POST /auth/login
+        API->>DB: SELECT user WHERE username=?
+        DB-->>API: row (id, username, password_hash, is_admin)
+        API->>API: bcrypt.checkpw(plain, hash)
+        alt Invalid credentials
+            API-->>Browser: 401 Unauthorized
+            Browser-->>User: Show error
+        else Valid
+            API->>API: jwt.encode({sub, username, is_admin, exp})
+            API-->>Browser: {access_token, username, is_admin}
+            Browser->>Browser: localStorage.setItem(token, username, is_admin)
+            Browser-->>User: Redirect to app.html
+        end
+    end
+
+    rect rgb(230, 255, 240)
+        Note over User, DB: Load Gantt View
+        Browser->>API: GET /rooms  [Bearer token]
+        API->>API: get_current_user() — decode JWT
+        API->>DB: SELECT id, name, capacity, image_url FROM rooms
+        DB-->>API: room rows
+        API-->>Browser: [{id, name, capacity, image_url}, ...]
+        Browser->>API: GET /bookings?date=YYYY-MM-DD
+        API->>DB: SELECT bookings WHERE start_dt LIKE 'YYYY-MM-DD%'
+        DB-->>API: booking rows (with username, room_name via JOIN)
+        API-->>Browser: [{id, room_id, title, start_dt, end_dt, ...}, ...]
+        Browser->>Browser: renderGantt() — build HTML table with colspan blocks
+        Browser-->>User: Gantt grid displayed
+    end
+
+    rect rgb(255, 245, 230)
+        Note over User, DB: Create Booking (with optional recurrence)
+        User->>Browser: Click empty slot, fill modal, submit
+        Browser->>API: POST /bookings {room_id, title, start_dt, end_dt, recurrence_type, ...}
+        API->>API: _expand_recurrence() — list of (start, end) pairs
+        loop For each occurrence
+            API->>DB: SELECT id WHERE overlap exists
+            DB-->>API: conflict row or null
+        end
+        alt Conflict found
+            API-->>Browser: 409 Room already booked during ...
+            Browser-->>User: Toast error
+        else No conflict
+            API->>DB: INSERT parent booking (parent_id=NULL)
+            DB-->>API: parent_id (lastrowid)
+            loop For each child occurrence
+                API->>DB: INSERT booking (parent_id=parent_id)
+            end
+            API->>DB: conn.commit()
+            API-->>Browser: {id: parent_id, occurrences: N}
+            Browser-->>User: Toast success + re-render Gantt
+        end
+    end
+
+    rect rgb(255, 230, 230)
+        Note over User, DB: Cancel Booking
+        User->>Browser: Click booking block, confirm dialog
+        Browser->>API: DELETE /bookings/{id}
+        API->>DB: SELECT user_id WHERE id=?
+        alt Not owner and not admin
+            API-->>Browser: 403 Forbidden
+        else Authorised
+            API->>DB: DELETE WHERE id=? OR parent_id=?
+            API->>DB: conn.commit()
+            API-->>Browser: 204 No Content
+            Browser-->>User: Toast + re-render Gantt
+        end
+    end
+
+    rect rgb(245, 230, 255)
+        Note over User, DB: Drag and Drop Move
+        User->>Browser: Drag booking block to new slot or room
+        Browser->>Browser: onDragStart() — capture {bookingId, startDt, endDt}
+        Browser->>Browser: onDrop() — calculate new start/end preserving duration
+        Browser->>API: PATCH /bookings/{id} {room_id, start_dt, end_dt}
+        API->>DB: SELECT user_id WHERE id=?
+        API->>DB: _check_conflict() excluding self
+        alt Conflict or not owner
+            API-->>Browser: 409 or 403
+            Browser-->>User: Toast error
+        else OK
+            API->>DB: UPDATE bookings SET room_id, start_dt, end_dt WHERE id=?
+            API-->>Browser: {id}
+            Browser-->>User: Toast Booking moved + re-render
+        end
+    end

@@ -1,0 +1,30 @@
+flowchart TD
+    A([POST /bookings]) --> B{start_dt < end_dt?}
+    B -- No --> B1[400 Bad Request]
+    B -- Yes --> C[get_current_user\ndecode JWT → user_id]
+    C --> D[_expand_recurrence]
+
+    D --> D1{recurrence_type?}
+    D1 -- None --> D2[occurrences = single slot]
+    D1 -- daily/weekly --> D3{end condition?}
+    D3 -- recurrence_count --> D4[generate N occurrences\nusing timedelta × i]
+    D3 -- recurrence_end_date --> D5[generate until cutoff date]
+    D3 -- neither --> D6[default: 4 occurrences]
+    D4 & D5 & D6 & D2 --> E[occurrences list]
+
+    E --> F[open DB connection]
+    F --> G[/for each occurrence/]
+    G --> H[_check_conflict\nSELECT WHERE room_id=?\nAND start_dt < end AND end_dt > start]
+    H --> I{conflict found?}
+    I -- Yes --> I1[409 Room already booked\nclose conn]
+    I -- No, more left --> G
+    I -- No, all clear --> J
+
+    J[INSERT parent booking\nparent_id = NULL]
+    J --> K[lastrowid = parent_id]
+    K --> L[/for each child occurrence/]
+    L --> M[INSERT booking\nparent_id = parent_id]
+    M --> N{more children?}
+    N -- Yes --> L
+    N -- No --> O[conn.commit]
+    O --> P([201: id + occurrences count])
