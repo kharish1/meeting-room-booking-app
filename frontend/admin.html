@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+  <span class="nav-title">Admin — All Bookings</span>
+  <div class="nav-right">
+    <a href="app.html" class="btn btn-ghost btn-sm">← Dashboard</a>
+    <span class="nav-user" id="nav-user"></span>
+    <span style="font-size:0.72rem;color:var(--text-muted)" id="theme-label">Light</span>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <span class="icon-sun">☀</span>
+      <span class="icon-moon">☽</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <h2 style="font-size:1.1rem;font-weight:700;flex:1">All Upcoming Bookings</h2>
+    <button class="btn btn-primary btn-sm" id="refresh-btn">↻ Refresh</button>
+  </div>
+
+  <div id="table-wrap">
+    <p class="text-muted">Loading…</p>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+
+<script>
+  const API = 'http://localhost:8001';
+  const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };
+
+  // ── Auth guard ───────────────────────────────────────────────
+  const token    = localStorage.getItem('token');
+  const isAdmin  = localStorage.getItem('is_admin') === '1';
+  const username = localStorage.getItem('username') || '';
+  if (!token || !isAdmin) { window.location.replace('login.html'); }
+
+  function authHeaders() {
+    return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  }
+
+  // ── Theme ────────────────────────────────────────────────────
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('site-logo').src = LOGOS[t];
+    document.getElementById('theme-label').textContent = t === 'dark' ? 'Dark' : 'Light';
+    localStorage.setItem('theme', t);
+  }
+  applyTheme(localStorage.getItem('theme') || 'light');
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // ── Nav ──────────────────────────────────────────────────────
+  document.getElementById('nav-user').textContent = username;
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    ['token','username','is_admin'].forEach(k => localStorage.removeItem(k));
+    window.location.replace('login.html');
+  });
+
+  // ── Load bookings ────────────────────────────────────────────
+  async function loadAll() {
+    const res = await fetch(`${API}/bookings/all`, { headers: authHeaders() });
+    if (res.status === 401 || res.status === 403) { window.location.replace('login.html'); return; }
+    const data = await res.json();
+    renderTable(data);
+  }
+
+  function renderTable(rows) {
+    const wrap = document.getElementById('table-wrap');
+    if (!rows.length) {
+      wrap.innerHTML = '<p class="text-muted">No bookings found.</p>';
+      return;
+    }
+    let html = `<table class="admin-table">
+      <thead><tr>
+        <th>#</th><th>Room</th><th>User</th><th>Title</th>
+        <th>Start</th><th>End</th><th>Recurrence</th><th>Action</th>
+      </tr></thead><tbody>`;
+    rows.forEach(b => {
+      const recur = b.recurrence_type
+        ? `${b.recurrence_type}${b.recurrence_count ? ' ×' + b.recurrence_count : ''}${b.recurrence_end_date ? ' until ' + b.recurrence_end_date : ''}`
+        : '—';
+      html += `<tr>
+        <td>${b.id}</td>
+        <td><strong>${escHtml(b.room_name)}</strong></td>
+        <td>${escHtml(b.username)}</td>
+        <td>${escHtml(b.title)}</td>
+        <td>${fmtDt(b.start_dt)}</td>
+        <td>${fmtDt(b.end_dt)}</td>
+        <td><span class="badge">${recur}</span></td>
+        <td><button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+  }
+
+  async function cancelBooking(id) {
+    if (!confirm(`Cancel booking #${id} and all its recurring instances?`)) return;
+    const res = await fetch(`${API}/bookings/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    if (res.status === 204 || res.ok) {
+      showToast('Booking cancelled.', 'success');
+      loadAll();
+    } else {
+      const e = await res.json();
+      showToast(e.detail || 'Failed to cancel.', 'error');
+    }
+  }
+
+  function fmtDt(dt) {
+    if (!dt) return '—';
+    const [date, time] = dt.split('T');
+    return `${date} ${time}`;
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function showToast(msg, type = 'success') {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  document.getElementById('refresh-btn').addEventListener('click', loadAll);
+  loadAll();
+</script>
+</body>
+</html>

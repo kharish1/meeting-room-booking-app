@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Room Booking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+  <span class="nav-title">Meeting Rooms</span>
+  <div class="nav-right">
+    <a id="admin-link" href="admin.html" class="btn btn-ghost btn-sm" style="display:none">⚙ Admin</a>
+    <span class="nav-user" id="nav-user"></span>
+    <span style="font-size:0.72rem;color:var(--text-muted)" id="theme-label">Light</span>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <span class="icon-sun">☀</span>
+      <span class="icon-moon">☽</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<!-- Page -->
+<div class="page">
+
+  <!-- Toolbar -->
+  <div class="gantt-toolbar">
+    <h2>Room Availability</h2>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--slot-mine)"></span>My bookings</span>
+      <span><span class="legend-dot" style="background:var(--slot-other)"></span>Others</span>
+      <span><span class="legend-dot" style="background:var(--slot-free);border:1px solid var(--border)"></span>Free</span>
+    </div>
+    <div class="date-nav">
+      <button class="btn btn-ghost btn-sm" id="date-prev">‹ Prev</button>
+      <span class="date-label" id="date-label">—</span>
+      <button class="btn btn-ghost btn-sm" id="date-next">Next ›</button>
+      <button class="btn btn-primary btn-sm" id="date-today">Today</button>
+    </div>
+  </div>
+
+  <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">
+    Click an empty slot to book · Drag a block to move · Click a block to cancel
+  </p>
+
+  <!-- Gantt grid renders here -->
+  <div id="gantt-container"></div>
+
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal">
+    <h3>📅 New Booking — <span id="m-room-label"></span></h3>
+    <input type="hidden" id="m-room-id">
+
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="m-date">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Start time</label>
+        <select id="m-start">
+          <option value="09:00">09:00</option><option value="09:30">09:30</option>
+          <option value="10:00">10:00</option><option value="10:30">10:30</option>
+          <option value="11:00">11:00</option><option value="11:30">11:30</option>
+          <option value="12:00">12:00</option><option value="12:30">12:30</option>
+          <option value="13:00">13:00</option><option value="13:30">13:30</option>
+          <option value="14:00">14:00</option><option value="14:30">14:30</option>
+          <option value="15:00">15:00</option><option value="15:30">15:30</option>
+          <option value="16:00">16:00</option><option value="16:30">16:30</option>
+          <option value="17:00">17:00</option><option value="17:30">17:30</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>End time</label>
+        <select id="m-end">
+          <option value="09:30">09:30</option><option value="10:00">10:00</option>
+          <option value="10:30">10:30</option><option value="11:00">11:00</option>
+          <option value="11:30">11:30</option><option value="12:00">12:00</option>
+          <option value="12:30">12:30</option><option value="13:00">13:00</option>
+          <option value="13:30">13:30</option><option value="14:00">14:00</option>
+          <option value="14:30">14:30</option><option value="15:00">15:00</option>
+          <option value="15:30">15:30</option><option value="16:00">16:00</option>
+          <option value="16:30">16:30</option><option value="17:00">17:00</option>
+          <option value="17:30">17:30</option><option value="18:00">18:00</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Meeting title</label>
+      <input type="text" id="m-title" placeholder="e.g. Sprint planning">
+    </div>
+
+    <div class="form-group">
+      <label>Recurrence</label>
+      <select id="m-recurrence">
+        <option value="none">None (one-time)</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly (same day)</option>
+      </select>
+    </div>
+
+    <div id="recurrence-end-section" class="hidden">
+      <div class="form-group">
+        <label>End condition</label>
+        <div class="recurrence-opts">
+          <div class="form-group" style="margin:0">
+            <label style="font-size:0.72rem">End date</label>
+            <input type="date" id="m-end-date">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label style="font-size:0.72rem">OR number of times</label>
+            <input type="number" id="m-count" min="2" max="52" placeholder="e.g. 8">
+          </div>
+        </div>
+        <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">
+          Fill either end date or count (end date takes precedence).
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancel-modal-btn">Cancel</button>
+      <button class="btn btn-primary" id="book-btn">Book Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toast-container"></div>
+
+<!-- Watermark -->
+<img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+
+<script src="app.js"></script>
+</body>
+</html>

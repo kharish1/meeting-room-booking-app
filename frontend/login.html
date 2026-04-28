@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Room Booking Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <!-- theme toggle top-right -->
+    <div style="position:fixed;top:16px;right:20px;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:0.75rem;color:var(--text-muted)" id="theme-label">Light</span>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <span class="icon-sun">☀</span>
+        <span class="icon-moon">☽</span>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+      <h1>Meeting Rooms</h1>
+      <p class="subtitle">Sign in to book a room</p>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="e.g. anita" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button class="btn btn-primary" id="login-btn">Sign in</button>
+      <p class="login-error" id="login-error"></p>
+    </div>
+
+    <img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+  </div>
+
+  <script>
+    const API = 'http://localhost:8001';
+
+    // ── Theme ────────────────────────────────────────────────────
+    const root = document.documentElement;
+    const logo = document.getElementById('site-logo');
+    const themeLabel = document.getElementById('theme-label');
+    const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };
+
+    function applyTheme(t) {
+      root.setAttribute('data-theme', t);
+      logo.src = LOGOS[t];
+      themeLabel.textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('theme', t);
+    }
+
+    applyTheme(localStorage.getItem('theme') || 'light');
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // ── Login ────────────────────────────────────────────────────
+    if (localStorage.getItem('token')) {
+      window.location.replace('app.html');
+    }
+
+    const errEl = document.getElementById('login-error');
+
+    async function doLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      errEl.textContent = '';
+      if (!username || !password) { errEl.textContent = 'Please fill in all fields.'; return; }
+
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        if (!res.ok) {
+          const e = await res.json();
+          errEl.textContent = e.detail || 'Login failed.';
+          return;
+        }
+        const data = await res.json();
+        localStorage.setItem('token', data.access_token);
+        localStorage.setItem('username', data.username);
+        localStorage.setItem('is_admin', data.is_admin ? '1' : '0');
+        window.location.replace(data.is_admin ? 'admin.html' : 'app.html');
+      } catch {
+        errEl.textContent = 'Cannot reach server. Is the backend running?';
+      }
+    }
+
+    document.getElementById('login-btn').addEventListener('click', doLogin);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  </script>
+</body>
+</html>
