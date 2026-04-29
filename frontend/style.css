@@ -481,6 +481,242 @@ nav .nav-user {
 .text-muted { color: var(--text-muted); }
 hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 
+/* ── Calculator floating widget ── */
+#calc-fab {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  z-index: 300;
+  box-shadow: 0 4px 16px rgba(42,172,172,0.4);
+  transition: transform 0.15s, background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#calc-fab:hover { background: var(--accent-dark); transform: scale(1.08); }
+
+#calc-panel {
+  position: fixed;
+  bottom: 144px;
+  right: 20px;
+  width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  z-index: 300;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+  transition: background 0.25s;
+}
+#calc-panel.open { display: flex; animation: slideUp 0.2s ease; }
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--header-bg);
+}
+.calc-title { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+.calc-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.calc-close:hover { background: var(--accent-glow); color: var(--accent); }
+
+.calc-display {
+  padding: 10px 14px 8px;
+  text-align: right;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  min-height: 60px;
+}
+.calc-expr   { font-size: 1.1rem; font-weight: 600; color: var(--text); word-break: break-all; }
+.calc-result { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  padding: 0;
+}
+.calc-btn {
+  background: var(--surface);
+  border: none;
+  padding: 11px 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.1s;
+}
+.calc-btn:hover { background: var(--accent-glow); }
+.calc-btn.calc-op { color: var(--accent); font-weight: 700; }
+.calc-btn.calc-eq { background: var(--accent); color: #fff; font-weight: 700; }
+.calc-btn.calc-eq:hover { background: var(--accent-dark); }
+.calc-btn.calc-fn { color: var(--text-muted); }
+.calc-btn.calc-sci { font-size: 0.72rem; color: var(--accent-dark); }
+
+/* ── Game pages shared ── */
+.game-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  gap: 16px;
+}
+.game-canvas-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.game-score-bar {
+  display: flex;
+  gap: 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.game-score-bar span { color: var(--accent); }
+.game-hint { font-size: 0.78rem; color: var(--text-muted); }
+.game-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  width: 100%;
+}
+.game-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  color: inherit;
+}
+.game-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(42,172,172,0.2); }
+.game-card .game-emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+.game-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.game-card p  { font-size: 0.78rem; color: var(--text-muted); }
+
+/* ── Whack-a-Mole ── */
+.mole-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.mole-hole {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  transition: background 0.1s, transform 0.1s;
+  user-select: none;
+}
+.mole-hole.active { background: var(--accent-glow); border-color: var(--accent); transform: scale(1.08); }
+.mole-hole.whacked { background: rgba(192,57,43,0.1); border-color: var(--danger); }
+
+/* ── Typing speed ── */
+.typing-text-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  max-width: 640px;
+  width: 100%;
+  min-height: 80px;
+}
+.typing-text-box .correct { color: var(--accent); }
+.typing-text-box .wrong   { color: var(--danger); background: rgba(192,57,43,0.1); }
+.typing-text-box .current { background: var(--accent-glow); border-radius: 2px; }
+.typing-input {
+  width: 100%;
+  max-width: 640px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+
+/* ── Memory match ── */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.mem-card {
+  width: 70px;
+  height: 70px;
+  perspective: 600px;
+  cursor: pointer;
+}
+.mem-card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.4s;
+  border-radius: 8px;
+}
+.mem-card.flipped .mem-card-inner { transform: rotateY(180deg); }
+.mem-card-front,
+.mem-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  border: 2px solid var(--border);
+}
+.mem-card-front { background: var(--accent); color: #fff; font-size: 1.2rem; }
+.mem-card-back  { background: var(--surface); transform: rotateY(180deg); }
+.mem-card.matched .mem-card-back { background: var(--accent-glow); border-color: var(--accent); }
+
 /* responsive */
 @media (max-width: 640px) {
   nav { padding: 0 12px; }
