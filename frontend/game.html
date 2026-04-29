@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Games Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg-layer"></div>
+<div id="bg-overlay"></div>
+
+<nav>
+  <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+  <span class="nav-title">Games Hub</span>
+  <div class="nav-right">
+    <a href="app.html" class="btn btn-ghost btn-sm">← Dashboard</a>
+    <span class="nav-user" id="nav-user"></span>
+    <span style="font-size:0.72rem;color:var(--text-muted)" id="theme-label">Light</span>
+    <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <span class="icon-sun">☀</span>
+      <span class="icon-moon">☽</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<div class="page">
+  <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:4px;">🎮 Break Room Games</h2>
+  <p class="text-muted" style="margin-bottom:20px;font-size:0.85rem;">Office-themed mini-games for your between-meeting moments</p>
+
+  <!-- Snake: inline canvas -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:32px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;width:600px;max-width:100%;">
+      <h3 style="font-size:1rem;font-weight:700;">🐍 Snake</h3>
+      <div class="game-score-bar">
+        Score: <span id="snake-score">0</span> &nbsp;|&nbsp; Best: <span id="snake-hi">0</span>
+      </div>
+    </div>
+    <div class="game-canvas-wrap">
+      <canvas id="snake-canvas" width="600" height="400"></canvas>
+    </div>
+    <p class="game-hint">Arrow keys / WASD to move &nbsp;·&nbsp; Space = pause &nbsp;·&nbsp; R = restart</p>
+  </div>
+
+  <hr>
+
+  <!-- Other games grid -->
+  <h3 style="font-size:1rem;font-weight:700;margin:20px 0 12px;">More Games</h3>
+  <div class="game-hub-grid">
+    <a href="whack.html" class="game-card">
+      <span class="game-emoji">🪲</span>
+      <h3>Whack-a-Mole</h3>
+      <p>Squash urgent emails & Jira tickets before they escape! 30-second frenzy.</p>
+    </a>
+    <a href="typing.html" class="game-card">
+      <span class="game-emoji">⌨️</span>
+      <h3>Typing Speed</h3>
+      <p>How fast do you type? Race through 60 seconds of corporate jargon.</p>
+    </a>
+    <a href="memory.html" class="game-card">
+      <span class="game-emoji">🃏</span>
+      <h3>Memory Match</h3>
+      <p>Flip and match office emoji pairs. Fewest flips wins!</p>
+    </a>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+
+<script src="bg-rotator.js"></script>
+<script src="game.js"></script>
+<script>
+  const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };
+
+  if (!localStorage.getItem('token')) window.location.replace('login.html');
+
+  document.getElementById('nav-user').textContent = localStorage.getItem('username') || '';
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    ['token','username','is_admin'].forEach(k => localStorage.removeItem(k));
+    window.location.replace('login.html');
+  });
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('site-logo').src = LOGOS[t];
+    document.getElementById('theme-label').textContent = t === 'dark' ? 'Dark' : 'Light';
+    localStorage.setItem('theme', t);
+  }
+  applyTheme(localStorage.getItem('theme') || 'light');
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+</script>
+</body>
+</html>
