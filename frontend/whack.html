@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Whack-a-Mole</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg-layer"></div>
+<div id="bg-overlay"></div>
+
+<nav>
+  <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+  <span class="nav-title">🪲 Whack-a-Mole</span>
+  <div class="nav-right">
+    <a href="game.html" class="btn btn-ghost btn-sm">← Games</a>
+    <span style="font-size:0.72rem;color:var(--text-muted)" id="theme-label">Light</span>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+      <span class="icon-sun">☀</span><span class="icon-moon">☽</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<div class="page game-page">
+  <div class="game-score-bar">
+    Score: <span id="whack-score">0</span>
+    &nbsp;|&nbsp; Best: <span id="whack-hi">0</span>
+    &nbsp;|&nbsp; Time: <span id="whack-time">30</span>s
+  </div>
+  <p class="game-hint">Squash every urgent email & bug before it escapes!</p>
+
+  <div class="mole-grid" id="mole-grid">
+    <div class="mole-hole" data-idx="0"></div>
+    <div class="mole-hole" data-idx="1"></div>
+    <div class="mole-hole" data-idx="2"></div>
+    <div class="mole-hole" data-idx="3"></div>
+    <div class="mole-hole" data-idx="4"></div>
+    <div class="mole-hole" data-idx="5"></div>
+    <div class="mole-hole" data-idx="6"></div>
+    <div class="mole-hole" data-idx="7"></div>
+    <div class="mole-hole" data-idx="8"></div>
+  </div>
+
+  <button class="btn btn-primary" id="whack-start">▶ Start Round</button>
+  <p id="whack-result" style="font-weight:600;color:var(--accent);min-height:20px;"></p>
+</div>
+
+<img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+<script src="bg-rotator.js"></script>
+<script src="whack.js"></script>
+<script>
+  const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };
+  if (!localStorage.getItem('token')) window.location.replace('login.html');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('site-logo').src = LOGOS[t];
+    document.getElementById('theme-label').textContent = t === 'dark' ? 'Dark' : 'Light';
+    localStorage.setItem('theme', t);
+  }
+  applyTheme(localStorage.getItem('theme') || 'light');
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    ['token','username','is_admin'].forEach(k => localStorage.removeItem(k));
+    window.location.replace('login.html');
+  });
+</script>
+</body>
+</html>

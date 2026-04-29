@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognixia — Memory Match</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg-layer"></div>
+<div id="bg-overlay"></div>
+
+<nav>
+  <img id="site-logo" src="assets/Logo_Color.png" alt="Cognixia" class="logo">
+  <span class="nav-title">🃏 Memory Match</span>
+  <div class="nav-right">
+    <a href="game.html" class="btn btn-ghost btn-sm">← Games</a>
+    <span style="font-size:0.72rem;color:var(--text-muted)" id="theme-label">Light</span>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+      <span class="icon-sun">☀</span><span class="icon-moon">☽</span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<div class="page game-page">
+  <div class="game-score-bar">
+    Flips: <span id="mem-flips">0</span>
+    &nbsp;|&nbsp; Time: <span id="mem-time">0s</span>
+  </div>
+  <p class="game-hint">Find all 8 matching pairs. Fewest flips wins!</p>
+
+  <div class="memory-grid" id="memory-grid"></div>
+
+  <button class="btn btn-primary" id="mem-start">▶ New Game</button>
+  <p id="mem-result" style="font-weight:600;color:var(--accent);min-height:20px;text-align:center;max-width:480px;"></p>
+</div>
+
+<img src="assets/Cognixia Watermark.png" alt="" class="watermark">
+<script src="bg-rotator.js"></script>
+<script src="memory.js"></script>
+<script>
+  const LOGOS = { light: 'assets/Logo_Color.png', dark: 'assets/Logo_Text_White.png' };
+  if (!localStorage.getItem('token')) window.location.replace('login.html');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('site-logo').src = LOGOS[t];
+    document.getElementById('theme-label').textContent = t === 'dark' ? 'Dark' : 'Light';
+    localStorage.setItem('theme', t);
+  }
+  applyTheme(localStorage.getItem('theme') || 'light');
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    ['token','username','is_admin'].forEach(k => localStorage.removeItem(k));
+    window.location.replace('login.html');
+  });
+</script>
+</body>
+</html>
